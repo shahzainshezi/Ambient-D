@@ -426,9 +426,15 @@ function HeroVerticalLoop() {
           {[...col1Cards, ...col1Cards].map((card, idx) => (
             <div
               key={idx}
-              className="p-5 border border-white/[0.04] bg-[#030303] rounded-sm flex flex-col justify-between min-h-[170px]"
+              className={`p-5 border rounded-sm flex flex-col justify-between min-h-[170px] bg-[#030303]/90 backdrop-blur-xs transition-all duration-300 ${
+                card.tagColor.includes('#00ff41') 
+                  ? 'border-[#00ff41]/25 shadow-[0_0_12px_rgba(0,255,65,0.03)]' 
+                  : card.tagColor.includes('#cc0000') 
+                    ? 'border-[#cc0000]/25 shadow-[0_0_12px_rgba(204,0,0,0.03)]' 
+                    : 'border-white/15'
+              }`}
             >
-              <div className="flex items-center justify-between border-b border-white/[0.04] pb-3 mb-3">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
                 <span className="font-mono text-[9px] font-bold text-white/50 tracking-wider">{card.title}</span>
                 <span className={`px-1.5 py-0.5 rounded-sm border font-mono text-[7px] font-semibold tracking-widest ${card.tagColor}`}>
                   {card.tag}
@@ -456,9 +462,15 @@ function HeroVerticalLoop() {
           {[...col2Cards, ...col2Cards].map((card, idx) => (
             <div
               key={idx}
-              className="p-5 border border-white/[0.04] bg-[#030303] rounded-sm flex flex-col justify-between min-h-[170px]"
+              className={`p-5 border rounded-sm flex flex-col justify-between min-h-[170px] bg-[#030303]/90 backdrop-blur-xs transition-all duration-300 ${
+                card.tagColor.includes('#00ff41') 
+                  ? 'border-[#00ff41]/25 shadow-[0_0_12px_rgba(0,255,65,0.03)]' 
+                  : card.tagColor.includes('#cc0000') 
+                    ? 'border-[#cc0000]/25 shadow-[0_0_12px_rgba(204,0,0,0.03)]' 
+                    : 'border-white/15'
+              }`}
             >
-              <div className="flex items-center justify-between border-b border-white/[0.04] pb-3 mb-3">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
                 <span className="font-mono text-[9px] font-bold text-white/50 tracking-wider">{card.title}</span>
                 <span className={`px-1.5 py-0.5 rounded-sm border font-mono text-[7px] font-semibold tracking-widest ${card.tagColor}`}>
                   {card.tag}
@@ -487,7 +499,7 @@ function FinalTransmission() {
   const [activeUplink, setActiveUplink] = useState(false);
   const [simulatedLoad, setSimulatedLoad] = useState(12.4);
   const [isHoveredBook, setIsHoveredBook] = useState(false);
-  const logsEndRef = useRef<HTMLDivElement>(null);
+  const logsContainerRef = useRef<HTMLDivElement>(null);
 
   // Randomize ping and load slightly for realism
   useEffect(() => {
@@ -512,8 +524,8 @@ function FinalTransmission() {
   }, []);
 
   useEffect(() => {
-    if (logsEndRef.current) {
-      logsEndRef.current.scrollIntoView({ behavior: "smooth" });
+    if (logsContainerRef.current) {
+      logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
     }
   }, [logs]);
 
@@ -668,7 +680,7 @@ function FinalTransmission() {
             </div>
 
             {/* INTERACTIVE TERMINAL LOG FEED */}
-            <div className="bg-black/90 border border-white/[0.06] p-4 rounded-sm font-mono text-[10px] text-white/60 space-y-1.5 min-h-[120px] max-h-[120px] overflow-y-auto flex flex-col justify-start">
+            <div ref={logsContainerRef} className="bg-black/90 border border-white/[0.06] p-4 rounded-sm font-mono text-[10px] text-white/60 space-y-1.5 min-h-[120px] max-h-[120px] overflow-y-auto flex flex-col justify-start">
               {logs.map((log, idx) => {
                 let colorClass = "text-white/60";
                 if (log.includes("SUCCESS") || log.includes("READY")) colorClass = "text-[#00ff41]";
@@ -680,7 +692,6 @@ function FinalTransmission() {
                   </div>
                 );
               })}
-              <div ref={logsEndRef} />
             </div>
           </motion.div>
         </div>
@@ -817,19 +828,34 @@ export default function Home() {
 
       {/* ═══ HERO ═══════════════════════════════════════════════ */}
       <section id="system" className="relative w-full min-h-[100dvh] flex flex-col justify-center items-center px-6 overflow-hidden">
+        {/* Cybersecurity Movie Banner Background */}
+        <div className="absolute inset-0 w-full h-full overflow-hidden z-0 select-none pointer-events-none">
+          <motion.img
+            src="/hero_cyber_bg.png?v=4"
+            alt="Cybersecurity Banner"
+            initial={{ scale: 1.08, opacity: 0 }}
+            animate={{ scale: 1, opacity: 0.5 }}
+            transition={{ duration: 2.8, ease: "easeOut" }}
+            className="w-full h-full object-cover"
+          />
+          {/* Overlay gradients to blend image into the dark theme */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-black/35 to-[#000000]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#000000_95%)]" />
+        </div>
+
         <ParticleCanvas />
 
         {/* Background grid */}
         <div className="absolute inset-0 z-0" style={{
-          backgroundImage: `linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(rgba(0,255,65,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,65,0.02) 1px, transparent 1px)`,
           backgroundSize: "80px 80px",
         }} />
 
         {/* Glow orbs */}
         <div className="absolute top-0 left-1/4 w-[800px] h-[800px] rounded-full pointer-events-none z-0"
-          style={{ background: "radial-gradient(circle, rgba(0,255,65,0.06) 0%, transparent 70%)", transform: "translate(-50%,-30%)" }} />
+          style={{ background: "radial-gradient(circle, rgba(0,255,65,0.05) 0%, transparent 70%)", transform: "translate(-50%,-30%)" }} />
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] rounded-full pointer-events-none z-0"
-          style={{ background: "radial-gradient(circle, rgba(204,0,0,0.05) 0%, transparent 70%)", transform: "translate(50%,30%)" }} />
+          style={{ background: "radial-gradient(circle, rgba(204,0,0,0.04) 0%, transparent 70%)", transform: "translate(50%,30%)" }} />
 
         {/* Absolute Stretchy Right Scrolling Column */}
         <div className="absolute top-0 bottom-0 right-0 lg:right-6 xl:right-16 w-full lg:w-[530px] hidden lg:block z-10 pointer-events-none">
@@ -938,16 +964,19 @@ export default function Home() {
                 num: "01", title: "Autonomous Operator", sub: "AI-powered infrastructure replacement",
                 accent: "#00ff41", glow: "rgba(0,255,65,0.15)",
                 lines: true,
+                image: "/card_bg_1.png?v=2"
               },
               {
                 num: "02", title: "Infrastructure Insurgent", sub: "Breaking outdated support models",
                 accent: "#cc0000", glow: "rgba(204,0,0,0.15)",
                 glitch: true,
+                image: "/card_bg_2.png?v=2"
               },
               {
                 num: "03", title: "Intelligence Layer", sub: "AI operations and business intelligence",
                 accent: "#8892a4", glow: "rgba(136,146,164,0.12)",
                 grid: true,
+                image: "/card_bg_3.png?v=2"
               },
             ].map((card, i) => (
               <motion.div
@@ -957,68 +986,109 @@ export default function Home() {
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.9, delay: i * 0.12, ease: [0.16, 1, 0.3, 1] }}
               >
-                <TiltCard className="group relative aspect-[3/4] cursor-pointer">
+                <TiltCard className="group relative aspect-[3/3.9] cursor-pointer">
                   {/* Outer glow */}
-                  <div className="absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+                  <div className="absolute -inset-px opacity-20 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
                     style={{ background: `radial-gradient(ellipse at 50% 100%, ${card.glow}, transparent 70%)`, filter: "blur(20px)" }} />
 
                   {/* Card body */}
-                  <div className="absolute inset-0 overflow-hidden"
+                  <div className="absolute inset-0 overflow-hidden flex flex-col bg-[#040405]"
                     style={{
-                      background: `linear-gradient(160deg, ${card.accent}08 0%, #000 50%, #000 100%)`,
-                      border: `1px solid rgba(255,255,255,0.07)`,
+                      border: `1px solid ${card.accent}20`,
+                      boxShadow: `0 0 15px ${card.glow}10`,
                       transition: "border-color 0.5s, box-shadow 0.5s",
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = `${card.accent}50`;
-                      (e.currentTarget as HTMLElement).style.boxShadow = `0 0 60px ${card.glow}, inset 0 0 60px ${card.accent}05`;
+                      (e.currentTarget as HTMLElement).style.borderColor = `${card.accent}60`;
+                      (e.currentTarget as HTMLElement).style.boxShadow = `0 0 65px ${card.glow}, inset 0 0 60px ${card.accent}05`;
                     }}
                     onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.07)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "none";
+                      (e.currentTarget as HTMLElement).style.borderColor = `${card.accent}20`;
+                      (e.currentTarget as HTMLElement).style.boxShadow = `0 0 15px ${card.glow}10`;
                     }}
                   >
-                    {/* Diagonal accent lines */}
-                    {card.lines && <>
-                      <div className="absolute top-0 right-[30%] w-px h-full bg-gradient-to-b from-transparent via-[#00ff41]/15 to-transparent group-hover:via-[#00ff41]/30 transition-all duration-700" />
-                      <div className="absolute top-0 right-[60%] w-px h-full bg-gradient-to-b from-transparent via-[#00ff41]/08 to-transparent" />
-                      <div className="absolute top-[30%] left-0 w-full h-px bg-gradient-to-r from-transparent via-[#00ff41]/10 to-transparent" />
-                    </>}
-
-                    {/* Glitch lines */}
-                    {card.glitch && <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                      <motion.div
-                        animate={{ x: ["-100%", "200%"] }}
-                        transition={{ duration: 3, repeat: Infinity, repeatDelay: 4, ease: "linear" }}
-                        className="absolute top-[22%] left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#cc0000]/60 to-transparent opacity-0 group-hover:opacity-100"
+                    {/* Top Section: Logo Container */}
+                    <div className="relative h-[60%] w-full flex items-center justify-center border-b border-white/[0.06] overflow-hidden bg-white/[0.01] group-hover:bg-white/[0.02] transition-colors duration-500">
+                      {/* Grid background */}
+                      <div className="absolute inset-0 opacity-[0.05] group-hover:opacity-[0.08] transition-opacity duration-500"
+                        style={{
+                          backgroundImage: `linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)`,
+                          backgroundSize: "20px 20px"
+                        }}
                       />
-                      <motion.div
-                        animate={{ x: ["200%", "-100%"] }}
-                        transition={{ duration: 2, repeat: Infinity, repeatDelay: 3, delay: 1, ease: "linear" }}
-                        className="absolute top-[58%] left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#cc0000]/40 to-transparent opacity-0 group-hover:opacity-100"
+
+                      {/* Neon glow orb behind logo */}
+                      <div className="absolute w-[180px] h-[180px] rounded-full blur-[65px] opacity-25 group-hover:opacity-50 group-hover:scale-110 transition-all duration-700 pointer-events-none"
+                        style={{ backgroundColor: card.accent }}
                       />
-                    </div>}
 
-                    {/* Dot grid */}
-                    {card.grid && <div className="absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity duration-500"
-                      style={{ backgroundImage: `radial-gradient(circle, #8892a4 1px, transparent 1px)`, backgroundSize: "32px 32px" }} />}
+                      {/* Corner Brackets */}
+                      <div className="absolute top-3 left-3 w-3 h-3 border-t border-l opacity-30 group-hover:opacity-100 transition-opacity duration-500" style={{ color: card.accent }} />
+                      <div className="absolute top-3 right-3 w-3 h-3 border-t border-r opacity-30 group-hover:opacity-100 transition-opacity duration-500" style={{ color: card.accent }} />
+                      <div className="absolute bottom-3 left-3 w-3 h-3 border-b border-l opacity-30 group-hover:opacity-100 transition-opacity duration-500" style={{ color: card.accent }} />
+                      <div className="absolute bottom-3 right-3 w-3 h-3 border-b border-r opacity-30 group-hover:opacity-100 transition-opacity duration-500" style={{ color: card.accent }} />
 
-                    {/* Number */}
-                    <div className="absolute top-8 right-8 font-black text-[80px] leading-none tracking-tighter opacity-[0.06] group-hover:opacity-[0.12] transition-opacity duration-500 select-none"
-                      style={{ color: card.accent }}>{card.num}</div>
+                      {/* Modules details top tags */}
+                      <div className="absolute top-4 left-4 font-mono text-[8px] font-bold tracking-widest opacity-25 flex items-center gap-1.5 select-none">
+                        <span className="w-1 h-1 rounded-full bg-white/50 group-hover:bg-white animate-pulse" />
+                        <span>SYS_ACTIVE</span>
+                      </div>
 
-                    {/* Bottom content */}
-                    <div className="absolute inset-0 p-8 flex flex-col justify-end transform group-hover:-translate-y-3 transition-transform duration-500 ease-out">
-                      <div className="h-px mb-6 w-10 transition-all duration-500 group-hover:w-20"
-                        style={{ backgroundColor: card.accent }} />
-                      <h3 className="text-[clamp(1.6rem,2.5vw,2.2rem)] font-black mb-3 leading-tight tracking-tight group-hover:translate-x-1 transition-transform duration-500"
-                        style={{ color: "white", textShadow: `0 0 40px ${card.accent}30` }}>
-                        {card.title}
-                      </h3>
-                      <p className="text-sm text-white/40 mb-7 leading-relaxed group-hover:text-white/60 transition-colors">{card.sub}</p>
+                      <div className="absolute top-4 right-4 font-mono text-[8px] font-bold tracking-widest opacity-35 group-hover:opacity-80 transition-opacity duration-300 select-none" style={{ color: card.accent }}>
+                        [ MOD-{card.num} ]
+                      </div>
+
+                      {/* Floating logo image */}
+                      {card.image && (
+                        <motion.img
+                          src={card.image}
+                          alt={card.title}
+                          animate={{ y: [0, -6, 0] }}
+                          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                          className={`${i === 0 ? "w-[88%] h-[88%]" : "w-[75%] h-[75%]"} object-contain opacity-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 select-none z-10`}
+                        />
+                      )}
+                    </div>
+
+                    {/* Bottom Section: Details */}
+                    <div className="h-[40%] p-6 flex flex-col justify-between relative bg-black/40 flex-1">
+                      {/* Connection node on divider */}
+                      <div className="absolute top-0 left-8 -translate-y-1/2 w-1.5 h-1.5 rounded-full transition-all duration-500"
+                        style={{ backgroundColor: card.accent, boxShadow: `0 0 10px ${card.accent}` }} />
+
+                      {/* Diagonal accent lines */}
+                      {card.lines && <>
+                        <div className="absolute top-0 right-[25%] w-px h-full bg-gradient-to-b from-transparent via-[#00ff41]/10 to-transparent group-hover:via-[#00ff41]/20 transition-all duration-700" />
+                        <div className="absolute top-[20%] left-0 w-full h-px bg-gradient-to-r from-transparent via-[#00ff41]/05 to-transparent" />
+                      </>}
+
+                      {/* Glitch lines */}
+                      {card.glitch && <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                        <motion.div
+                          animate={{ x: ["-100%", "200%"] }}
+                          transition={{ duration: 4, repeat: Infinity, repeatDelay: 3, ease: "linear" }}
+                          className="absolute top-[15%] left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#cc0000]/20 to-transparent opacity-0 group-hover:opacity-100"
+                        />
+                      </div>}
+
+                      {/* Dot grid */}
+                      {card.grid && <div className="absolute inset-0 opacity-5 group-hover:opacity-10 transition-opacity duration-500"
+                        style={{ backgroundImage: `radial-gradient(circle, #8892a4 1px, transparent 1px)`, backgroundSize: "24px 24px" }} />}
+
+                      <div>
+                        <div className="h-px mb-3.5 w-8 transition-all duration-500 group-hover:w-16"
+                          style={{ backgroundColor: card.accent }} />
+                        <h3 className="text-xl font-bold mb-1.5 leading-tight tracking-tight text-white group-hover:text-white transition-colors duration-300">
+                          {card.title}
+                        </h3>
+                        <p className="text-xs text-white/50 leading-relaxed group-hover:text-white/70 transition-colors duration-300">
+                          {card.sub}
+                        </p>
+                      </div>
+
                       <button
                         data-testid={`button-trailer-${i}`}
-                        className="w-fit flex items-center gap-2 text-xs font-bold tracking-[0.3em] uppercase transition-all duration-300 group/btn"
+                        className="w-fit flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] uppercase transition-all duration-300 group/btn"
                         style={{ color: card.accent }}
                       >
                         Watch Trailer
