@@ -65,7 +65,7 @@ export function Footer() {
         </div>
 
         <div className="mt-20 pt-8 border-t border-white/[0.04] flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/40 font-mono tracking-wider">Ambient D 2026© All rights reserved. Powered by AI</p>
+          <p className="text-xs text-white/40 font-mono tracking-wider">Ambient D 2026© All rights reserved.</p>
           <p className="text-xs text-white/40 font-mono tracking-wider">Design & Develop by Ambient D</p>
         </div>
       </div>

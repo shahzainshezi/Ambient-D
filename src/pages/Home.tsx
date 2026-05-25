@@ -497,6 +497,7 @@ function FinalTransmission() {
   ]);
   const [ping, setPing] = useState(14);
   const [activeUplink, setActiveUplink] = useState(false);
+  const [activeScenario, setActiveScenario] = useState<"leak" | "ddos" | "sync" | null>(null);
   const [simulatedLoad, setSimulatedLoad] = useState(12.4);
   const [isHoveredBook, setIsHoveredBook] = useState(false);
   const logsContainerRef = useRef<HTMLDivElement>(null);
@@ -529,16 +530,68 @@ function FinalTransmission() {
     }
   }, [logs]);
 
-  const handleTestConnection = () => {
+  const runScenario = (type: "leak" | "ddos" | "sync") => {
+    if (activeScenario || activeUplink) return;
+    setActiveScenario(type);
     setActiveUplink(true);
-    addLog("CMD: TRACE ROUTE RUNNING...");
-    setTimeout(() => {
-      addLog("SUCCESS: DIRECT Q-TUNNEL OPTIMIZED");
-      addLog("ENCRYPTION: AES-GCM-512 SECURED");
-      setTimeout(() => {
+
+    const time = () => new Date().toLocaleTimeString().split(" ")[0];
+
+    const leakLogs = [
+      "CMD: SCANNING SYS MEMORY FOR LEAKS...",
+      "ALERT: RES_LEAK DETECTED IN 'USER-SERVICE' (NODE_03)",
+      "AGENT: ISOLATING CORRUPT POD CONTAINER...",
+      "AGENT: DUMPING HEAP PROTOCOL & ANALYZING METRICS",
+      "AGENT: REALLOCATING MEMORY & REBOOTING POD",
+      "VERIFIED: MEMORY CONSUMPTION NORMALIZED AT 42.1%",
+      "STATUS: AUTO-HEAL LOOP COMPLETE. OK."
+    ];
+
+    const ddosLogs = [
+      "CMD: SCANNING NETWORK TRAFFIC PATTERNS...",
+      "ALERT: ABNORMAL INGRESS DETECTED (240K REQ/SEC)",
+      "AGENT: IDENTIFYING SOURCE IPS & PATTERN SIGNATURES",
+      "AGENT: INITIATING SHIELD PROTOCOL (RATE-LIMITING)",
+      "AGENT: DEPLOYING BLACKHOLE ROUTING FOR rogue IPS",
+      "VERIFIED: INGRESS RETURNING TO BASELINE (1.2K REQ/SEC)",
+      "STATUS: MITIGATION COMPLETE. THREAT BLOCKED."
+    ];
+
+    const syncLogs = [
+      "CMD: CHECKING REPLICATION SYNC STATE...",
+      "ALERT: REPL_LAG DETECTED (NODE_08 DESYNCED BY 412MS)",
+      "AGENT: SUSPENDING SYNC UPLINK TO PREVENT CORRUPTION",
+      "AGENT: COMPARING TRANSACTION LOGS & APPLYING DELTA",
+      "AGENT: RE-ESTABLISHING RAFT CONSENSUS CHANNELS",
+      "VERIFIED: ALL NODES SYNCHRONIZED (LAG < 1MS)",
+      "STATUS: CONSENSUS RECOVERED. CLUSTER HEALTHY."
+    ];
+
+    const targetLogs = type === "leak" ? leakLogs : type === "ddos" ? ddosLogs : syncLogs;
+
+    // Reset log feed to show the start of the action
+    setLogs([`INIT: AGENT ASSIGNED TO EVENT [${type.toUpperCase()}]`]);
+
+    let step = 0;
+    const runNextStep = () => {
+      if (step < targetLogs.length) {
+        addLog(targetLogs[step]);
+        step++;
+        setTimeout(runNextStep, 950);
+      } else {
+        setActiveScenario(null);
         setActiveUplink(false);
-      }, 5000);
-    }, 1500);
+      }
+    };
+
+    setTimeout(runNextStep, 800);
+  };
+
+  const handleTestConnection = () => {
+    if (activeScenario || activeUplink) return;
+    const scenarios: ("leak" | "ddos" | "sync")[] = ["leak", "ddos", "sync"];
+    const randomScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+    runScenario(randomScenario);
   };
 
   return (
@@ -658,7 +711,7 @@ function FinalTransmission() {
             </div>
 
             {/* REAL-TIME STATS GRID */}
-            <div className="grid grid-cols-3 gap-2 mb-6">
+            <div className="grid grid-cols-3 gap-2 mb-4">
               <div className="bg-white/[0.02] border border-white/[0.04] p-3 rounded-sm text-center">
                 <span className="block font-mono text-[7px] text-white/30 uppercase tracking-wider mb-1">Latency</span>
                 <span className="font-mono text-xs font-bold text-white tracking-wide">
@@ -679,13 +732,40 @@ function FinalTransmission() {
               </div>
             </div>
 
+            {/* SCENARIO SELECTOR */}
+            <div className="mb-4">
+              <span className="block font-mono text-[8px] text-white/30 uppercase tracking-widest mb-2">&gt; SELECT AGENT MISSION SCENARIO</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: "leak", label: "Fix Leak", activeColor: "border-[#00ff41]/50 text-[#00ff41] bg-[#00ff41]/5" },
+                  { id: "ddos", label: "Block DDoS", activeColor: "border-red-500/50 text-red-500 bg-red-500/5" },
+                  { id: "sync", label: "Sync Node", activeColor: "border-amber-500/50 text-amber-500 bg-amber-500/5" }
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    disabled={activeUplink}
+                    onClick={() => runScenario(s.id as "leak" | "ddos" | "sync")}
+                    className={`border font-mono text-[9px] py-1.5 px-2 rounded-sm transition-all duration-300 cursor-pointer ${
+                      activeScenario === s.id 
+                        ? s.activeColor 
+                        : 'border-white/10 text-white/45 bg-transparent hover:border-white/20 hover:text-white/75 disabled:opacity-30 disabled:pointer-events-none'
+                    }`}
+                  >
+                    [{s.label}]
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* INTERACTIVE TERMINAL LOG FEED */}
             <div ref={logsContainerRef} className="bg-black/90 border border-white/[0.06] p-4 rounded-sm font-mono text-[10px] text-white/60 space-y-1.5 min-h-[120px] max-h-[120px] overflow-y-auto flex flex-col justify-start">
               {logs.map((log, idx) => {
                 let colorClass = "text-white/60";
-                if (log.includes("SUCCESS") || log.includes("READY")) colorClass = "text-[#00ff41]";
+                if (log.includes("SUCCESS") || log.includes("READY") || log.includes("VERIFIED") || log.includes("STATUS:") || log.includes("COMPLETE") || log.includes("HEALTHY")) colorClass = "text-[#00ff41]";
                 else if (log.includes("CMD:")) colorClass = "text-amber-400";
-                else if (log.includes("SYS_SAT")) colorClass = "text-white/30";
+                else if (log.includes("ALERT:")) colorClass = "text-red-500 font-bold animate-pulse";
+                else if (log.includes("AGENT:")) colorClass = "text-[#00ff41]/80";
+                else if (log.includes("SYS_SAT") || log.includes("INIT:")) colorClass = "text-white/40";
                 return (
                   <div key={idx} className={`${colorClass} leading-relaxed`}>
                     &gt; {log}
@@ -809,7 +889,7 @@ export default function Home() {
   const bentoCards = [
     { icon: Activity, title: "Autonomous Monitoring", subtext: "Real-time infrastructure health, proactively resolved before you notice.", accent: "#00ff41", span: "md:col-span-1", height: "min-h-[340px]" },
     { icon: Bot, title: "AI Help Desk", subtext: "Instant AI-first support that learns your business context.", accent: "#8892a4", span: "md:col-span-1", height: "min-h-[340px]" },
-    { icon: Terminal, title: "Workflow Automation", subtext: "Eliminate manual processes with intelligent automation pipelines.", accent: "#ffffff", span: "md:col-span-1", height: "min-h-[340px]" },
+    { icon: Terminal, title: "Agentic Orchestration", subtext: "Blast away fragile \"if-then-that\" rules. Our autonomous agents adapt dynamically to resolve complex infrastructure states.", accent: "#ffffff", span: "md:col-span-1", height: "min-h-[340px]" },
     { icon: Cpu, title: "AI Infrastructure", subtext: "Cloud-native AI infrastructure designed to scale without limits.", accent: "#cc0000", span: "md:col-span-1", height: "min-h-[340px]" },
     { icon: ShieldAlert, title: "Predictive Support Systems", subtext: "Anticipate failures before they happen with predictive AI models.", accent: "#8892a4", span: "md:col-span-1", height: "min-h-[340px]" },
     { icon: BrainCircuit, title: "Operational Intelligence", subtext: "Transform raw operational data into strategic business intelligence.", accent: "#00ff41", span: "md:col-span-1", height: "min-h-[340px]" },
@@ -1146,14 +1226,14 @@ export default function Home() {
                 <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-white/30">The Legacy Model</span>
                 <h3 className="text-2xl font-bold tracking-tight text-[#cc0000] flex items-center gap-2">
                   <span className="inline-block w-2 h-2 rounded-full bg-[#cc0000] animate-pulse" />
-                  Reactive IT Bottlenecks
+                  Fragile If-Then Rules
                 </h3>
               </div>
 
               {[
-                { id: "01", text: "Traditional IT is reactive." },
-                { id: "02", text: "Ticket systems are inefficient." },
-                { id: "03", text: "Human dependency slows businesses." }
+                { id: "01", text: "Static rulebooks break under unexpected edge cases." },
+                { id: "02", text: "Ticket routing delays critical incident response." },
+                { id: "03", text: "Custom scripts require constant human maintenance." }
               ].map((problem, i) => (
                 <motion.div
                   key={i}
@@ -1216,9 +1296,9 @@ export default function Home() {
 
                 {/* Central Client Statement */}
                 <div className="flex-1 flex flex-col justify-center py-6">
-                  <span className="font-mono text-[9px] text-white/30 uppercase tracking-widest mb-2">&gt; EXECUTE RESOLUTION</span>
+                  <span className="font-mono text-[9px] text-white/30 uppercase tracking-widest mb-2">&gt; AGENTIC REASONING</span>
                   <h4 className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-[#00ff41] via-white to-white/70 leading-[1.1] tracking-tight">
-                    AI changes operational scale.
+                    Dynamic adaptation, not static rules.
                   </h4>
                 </div>
 

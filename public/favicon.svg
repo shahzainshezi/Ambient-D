@@ -1,3 +1,7 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+  <rect width="180" height="180" rx="36" fill="#000000"/>
+  <!-- Glowing neon green abstract 'D' representing Ambient D -->
+  <path d="M55 50 H95 C120 50 130 65 130 90 C130 115 120 130 95 130 H55 V50 Z" stroke="#00ff41" stroke-width="12" stroke-linejoin="round" />
+  <path d="M75 72 H90 C105 72 110 80 110 90 C110 100 105 108 90 108 H75 V72 Z" fill="#00ff41" opacity="0.25" />
+  <circle cx="90" cy="90" r="10" fill="#00ff41" />
 </svg>
